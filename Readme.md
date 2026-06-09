@@ -130,6 +130,57 @@ Open your browser and navigate to `http://localhost:8000` to interact with the f
 * **Extraction Output:** `[]`
 * **Pipeline Behavior:** The backend handles the empty transcript gracefully. Rather than spinning up resource-intensive LLM processes on empty arrays, it logs the exception, bypassing unnecessary loops, and signals a fallback message onto the user interface.
 
-```
+---
 
-```
+---
+
+## 🚧 Known Limitations (The MVP Constraints)
+
+**1. Instagram Reels Integration vs. Meta's Walled Garden**
+* **Current State:** The MVP exclusively supports YouTube URLs using `youtube-transcript-api`. 
+* **The Limitation:** While the assignment requested Instagram Reel support, Meta actively blocks unauthenticated scraping and does not expose a public subtitle URL. Integrating official Graph API Webhooks requires comprehensive OAuth flows and App Review processes that fall outside the scope of a rapid weekend prototype.
+
+**2. Mocked API Layers (Google Places & Tour Catalogs)**
+* **Current State:** To prevent cloud billing overages during development, the Google Places API validation and the GetYourGuide/Viator API integration are currently mocked.
+* **The Limitation:** The pipeline validates extracted locations against a local catalog (`tours.json`) rather than querying live, real-world mapping and booking endpoints.
+
+**3. Reliance on Pre-Existing Captions**
+* **Current State:** The current ingestion layer requires the YouTube video to have an active subtitle track. It will fail on videos where the creator disabled auto-captions.
+
+---
+
+## 🚀 Future Scope & Production Roadmap
+
+To transition this MVP into a scalable, production-ready data pipeline, the following architectural upgrades would be implemented:
+
+**1. Universal Audio Extraction Pipeline**
+Instead of relying on platform-specific text APIs, the production ingestion layer will use `yt-dlp` or `instaloader` to fetch the raw media stream. We will then extract the audio track using `FFmpeg` and process it through a fast, localized speech-to-text model (like **OpenAI Whisper - Tiny**). This completely decouples our pipeline from platform constraints and guarantees a transcript for every video.
+
+**2. Asynchronous Task Queues for LLM Execution**
+To solve the 30-second local LLM latency, the generation step will be decoupled from the main FastAPI thread. Incoming requests will be pushed to a **Redis + Celery** message queue. The client will immediately receive a "Processing" state and connect via WebSockets to receive the final JSON itinerary once the background worker finishes. 
+
+**3. Enterprise API Integration**
+The mocked endpoints will be replaced with live production keys:
+* **Google Places API:** To resolve extracted entities to exact Lat/Lng coordinates and verify their current operational status.
+* **GetYourGuide API:** To dynamically fetch real-time pricing and availability for tour recommendations.
+
+---
+
+## 📊 Scaling to 100K MAU: Cost Structure Analysis
+
+Scaling this pipeline to 100,000 Monthly Active Users (MAU) requires shifting from local models to cloud infrastructure. Here is the back-of-the-envelope calculation:
+
+**Assumptions:**
+* 100,000 users requesting 1 trip generation per month.
+* An average transcript yields 3 extracted cities/activities.
+* We utilize an aggressive caching strategy (Redis). If a viral video is requested 10,000 times, the LLM/Places API only runs *once*. We assume a 30% cache hit rate for viral content.
+* Net unique API executions: **70,000/month**.
+
+**Estimated Infrastructure & API Costs (Monthly):**
+* **LLM Tokens (e.g., OpenAI GPT-4o-mini or Claude 3 Haiku):** ~2,000 input tokens + 1,000 output tokens per run. At ~$0.45 per 1M tokens, 70k runs = **~$95/month**.
+* **YouTube Data API v3:** Used only for metadata. Easily stays within the free daily quota of 10,000 units = **$0/month**.
+* **Google Places API:** Validating ~3 places per run (210,000 calls). Using the 'Find Place' SKU (~$17 per 1000 calls) = **~$3,570/month** (Note: A dedicated caching database for geocoded locations would drop this by 80%).
+* **Tours API (GetYourGuide / Viator):** These are typically free to query as they are affiliate revenue drivers. They *generate* money rather than cost money = **$0/month**.
+* **Cloud Hosting & Redis Cache:** AWS/GCP serverless compute (Cloud Run) + managed Redis instance = **~$150/month**.
+
+**Total Estimated Cloud Cost: ~$3,815 / month** (Highly optimized via caching and lightweight LLMs).
