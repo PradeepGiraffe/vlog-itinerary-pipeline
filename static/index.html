@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Reel → Trip · Enchanté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #faf7f2;
+    --sand: #e8e0d4;
+    --accent: #c9541e;
+    --accent2: #2d6a4f;
+    --muted: #8a8070;
+    --card: #fff;
+    --border: #e0d8ce;
+    --budget-color: #2d6a4f;
+    --comfort-color: #1a4a7a;
+    --luxury-color: #7a1a2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 64px 24px 48px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1.08;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 16px;
+    color: var(--muted);
+    margin-top: 16px;
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 480px;
+  }
+
+  /* ─── FORM CARD ─── */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    max-width: 760px;
+    margin: 0 auto 48px;
+    box-shadow: 0 2px 24px rgba(15,14,13,0.06);
+  }
+
+  .form-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .url-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    align-items: stretch;
+  }
+
+  .url-input {
+    flex: 1;
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .url-input:focus { border-color: var(--accent); }
+  .url-input::placeholder { color: var(--muted); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 28px;
+  }
+
+  .prefs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 560px) {
+    .prefs-grid { grid-template-columns: 1fr; }
+    .form-card { padding: 24px; }
+  }
+
+  .pref-group label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 7px 14px;
+    border-radius: 99px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    background: var(--paper);
+    color: var(--ink);
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .chip.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .days-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .days-row input[type=range] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .days-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 48px;
+    text-align: right;
+  }
+
+  /* ─── BUTTON ─── */
+  .btn-generate {
+    width: 100%;
+    padding: 18px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-generate:hover { background: #2a2826; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(15,14,13,0.18); }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ─── LOADING ─── */
+  .loading-state {
+    display: none;
+    text-align: center;
+    padding: 64px 24px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .loading-state.visible { display: block; }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 24px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .loading-step {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0.4;
+    transition: opacity 0.4s;
+  }
+
+  .loading-step.active { opacity: 1; color: var(--ink); }
+  .loading-step.done { opacity: 0.6; }
+  .loading-step .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .loading-step.active .dot { background: var(--accent); }
+  .loading-step.done .dot { background: var(--accent2); }
+
+  /* ─── ERROR ─── */
+  .error-msg {
+    display: none;
+    background: #fef2f0;
+    border: 1px solid #f5c4bb;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: #8b2010;
+    max-width: 760px;
+    margin: 0 auto 24px;
+  }
+  .error-msg.visible { display: block; }
+
+  /* ─── PLACES STRIP ─── */
+  .places-strip {
+    max-width: 760px;
+    margin: 0 auto 40px;
+    padding: 0 24px;
+    display: none;
+  }
+  .places-strip.visible { display: block; }
+
+  .places-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .places-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .place-tag {
+    padding: 5px 12px;
+    background: var(--sand);
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ─── PLANS ─── */
+  .plans-section {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    display: none;
+  }
+  .plans-section.visible { display: block; }
+
+  .plans-header {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .plans-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  /* Tab switcher */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .tab-btn {
+    padding: 12px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .tab-btn[data-persona="Budget Backpacker"].active { color: var(--budget-color); border-bottom-color: var(--budget-color); }
+  .tab-btn[data-persona="Comfort Traveller"].active { color: var(--comfort-color); border-bottom-color: var(--comfort-color); }
+  .tab-btn[data-persona="Luxury Escape"].active { color: var(--luxury-color); border-bottom-color: var(--luxury-color); }
+
+  .plan-panel { display: none; }
+  .plan-panel.active { display: block; }
+
+  /* Plan header */
+  .plan-hero {
+    padding: 28px 32px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .plan-hero.budget { background: linear-gradient(135deg, #e8f5ee 0%, #c8e6d4 100%); }
+  .plan-hero.comfort { background: linear-gradient(135deg, #e8eef5 0%, #c4d4e8 100%); }
+  .plan-hero.luxury { background: linear-gradient(135deg, #f5e8ec 0%, #e8c4ce 100%); }
+
+  .plan-persona-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .budget .plan-persona-badge { color: var(--budget-color); }
+  .comfort .plan-persona-badge { color: var(--comfort-color); }
+  .luxury .plan-persona-badge { color: var(--luxury-color); }
+
+  .plan-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .plan-summary {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #444;
+    max-width: 540px;
+    margin-bottom: 20px;
+  }
+
+  .highlights-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .highlight-chip {
+    padding: 5px 12px;
+    background: rgba(255,255,255,0.65);
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* Cost bar */
+  .cost-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+  }
+
+  .cost-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .cost-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+
+  .cost-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+  }
+
+  .cost-row .label { color: var(--muted); }
+  .cost-row .amount { font-weight: 500; font-family: 'DM Mono', monospace; font-size: 13px; }
+
+  .cost-total {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .cost-total .label { font-weight: 500; font-size: 15px; }
+
+  .cost-total .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* Itinerary */
+  .itinerary-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .day-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    background: var(--card);
+  }
+
+  .day-header {
+    padding: 14px 20px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .day-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    min-width: 32px;
+  }
+
+  .day-info { flex: 1; }
+
+  .day-location {
+    font-weight: 500;
+    font-size: 15px;
+  }
+
+  .day-activity {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .day-accom {
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    text-align: right;
+  }
+
+  .tours-section {
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tour-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--paper);
+    border-radius: 8px;
+    font-size: 13px;
+    gap: 12px;
+  }
+
+  .tour-name { font-weight: 500; flex: 1; }
+  .tour-meta { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .tour-price { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--accent2); }
+
+  .no-tours { font-size: 12px; color: var(--muted); font-style: italic; padding: 0 0 4px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="eyebrow">Enchanté · Reel-to-Itinerary</div>
+  <h1>From saved reel<br>to <em>booked trip.</em></h1>
+  <p class="subtitle">Drop a YouTube travel video link. We'll extract the places, read your vibe, and build you 3 personalised trip plans — with costs and tour recommendations.</p>
+</div>
+
+<!-- ── FORM ── -->
+<div class="form-card" id="formCard">
+  <span class="form-section-label">01 — Paste your travel video</span>
+  <div class="url-row">
+    <input class="url-input" id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+  </div>
+
+  <div class="divider"></div>
+  <span class="form-section-label">02 — Tell us about your travel style</span>
+
+  <div class="prefs-grid">
+    <div class="pref-group">
+      <label>Budget range</label>
+      <div class="chip-row" data-group="travel_style">
+        <div class="chip" data-val="budget">Budget</div>
+        <div class="chip selected" data-val="comfort">Comfort</div>
+        <div class="chip" data-val="luxury">Luxury</div>
+      </div>
+    </div>
+
+    <div class="pref-group">
+      <label>Travelling as</label>
+      <div class="chip-row" data-group="group_type">
+        <div class="chip selected" data-val="solo">Solo</div>
+        <div class="chip" data-val="couple">Couple</div>
+        <div class="chip" data-val="friends">Friends</div>
+        <div class="chip" data-val="family">Family</div>
+      </div>
+    </div>
+
+    <div class="pref-group">
+      <label>Trip pace</label>
+      <div class="chip-row" data-group="pace">
+        <div class="chip" data-val="slow">Slow & relaxed</div>
+        <div class="chip selected" data-val="moderate">Moderate</div>
+        <div class="chip" data-val="packed">Pack it in</div>
+      </div>
+    </div>
+
+    <div class="pref-group">
+      <label>Duration — <span id="daysLabel">7</span> days</label>
+      <div class="days-row">
+        <input type="range" id="daysRange" min="3" max="14" value="7" step="1" />
+        <span class="days-val" id="daysVal">7</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-generate" id="generateBtn" onclick="generate()">
+    Generate My Trip Plans →
+  </button>
+</div>
+
+<!-- ── ERROR ── -->
+<div class="error-msg" id="errorMsg"></div>
+
+<!-- ── LOADING ── -->
+<div class="loading-state" id="loadingState">
+  <div class="spinner"></div>
+  <div class="loading-steps">
+    <div class="loading-step active" id="step1"><div class="dot"></div>Fetching video transcript</div>
+    <div class="loading-step" id="step2"><div class="dot"></div>Extracting places with AI</div>
+    <div class="loading-step" id="step3"><div class="dot"></div>Building your itineraries</div>
+    <div class="loading-step" id="step4"><div class="dot"></div>Matching tour recommendations</div>
+  </div>
+</div>
+
+<!-- ── PLACES FOUND ── -->
+<div class="places-strip" id="placesStrip">
+  <div class="places-label">Places found in video</div>
+  <div class="places-tags" id="placesTags"></div>
+</div>
+
+<!-- ── PLANS ── -->
+<div class="plans-section" id="plansSection">
+  <div class="plans-header">Your trip plans</div>
+  <div class="plans-sub">Three angles on the same journey — pick what fits.</div>
+  <div class="tab-bar" id="tabBar"></div>
+  <div id="planPanels"></div>
+</div>
+
+<footer>Built for Enchanté Brands · Engineering Take-Home</footer>
+
+<script>
+// ── State ──
+const prefs = { travel_style: "comfort", group_type: "solo", pace: "moderate" };
+
+// ── Chip selection ──
+document.querySelectorAll('.chip-row').forEach(row => {
+  row.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      row.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      prefs[row.dataset.group] = chip.dataset.val;
+    });
+  });
+});
+
+// ── Duration slider ──
+const range = document.getElementById('daysRange');
+const daysVal = document.getElementById('daysVal');
+const daysLabel = document.getElementById('daysLabel');
+range.addEventListener('input', () => {
+  daysVal.textContent = range.value;
+  daysLabel.textContent = range.value;
+});
+
+// ── Loading stepper ──
+let stepTimer;
+function startLoadingSteps() {
+  const steps = ['step1','step2','step3','step4'];
+  let i = 0;
+  document.getElementById(steps[0]).classList.add('active');
+  stepTimer = setInterval(() => {
+    if (i < steps.length - 1) {
+      document.getElementById(steps[i]).classList.remove('active');
+      document.getElementById(steps[i]).classList.add('done');
+      i++;
+      document.getElementById(steps[i]).classList.add('active');
+    }
+  }, 4000);
+}
+
+function stopLoadingSteps() {
+  clearInterval(stepTimer);
+  ['step1','step2','step3','step4'].forEach(s => {
+    const el = document.getElementById(s);
+    el.classList.remove('active');
+    el.classList.add('done');
+  });
+}
+
+// ── Generate ──
+async function generate() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { showError("Please paste a YouTube URL first."); return; }
+
+  // Reset UI
+  hideError();
+  document.getElementById('loadingState').classList.add('visible');
+  document.getElementById('formCard').style.opacity = '0.5';
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('plansSection').classList.remove('visible');
+  document.getElementById('placesStrip').classList.remove('visible');
+
+  // Reset steps
+  ['step1','step2','step3','step4'].forEach(s => {
+    const el = document.getElementById(s);
+    el.classList.remove('active','done');
+  });
+  startLoadingSteps();
+
+  try {
+    const res = await fetch('/api/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url,
+        travel_style: prefs.travel_style,
+        group_type: prefs.group_type,
+        pace: prefs.pace,
+        duration_days: parseInt(range.value),
+      })
+    });
+
+    stopLoadingSteps();
+    document.getElementById('loadingState').classList.remove('visible');
+    document.getElementById('formCard').style.opacity = '1';
+    document.getElementById('generateBtn').disabled = false;
+
+    if (!res.ok) {
+      const err = await res.json();
+      showError(err.detail || "Something went wrong. Please try again.");
+      return;
+    }
+
+    const data = await res.json();
+    renderResults(data);
+
+  } catch (e) {
+    stopLoadingSteps();
+    document.getElementById('loadingState').classList.remove('visible');
+    document.getElementById('formCard').style.opacity = '1';
+    document.getElementById('generateBtn').disabled = false;
+    showError("Network error — make sure the server is running.");
+  }
+}
+
+// ── Render ──
+function renderResults(data) {
+  // Places
+  const tagsEl = document.getElementById('placesTags');
+  tagsEl.innerHTML = '';
+  data.places_found.forEach(p => {
+    const t = document.createElement('div');
+    t.className = 'place-tag';
+    t.textContent = p;
+    tagsEl.appendChild(t);
+  });
+  document.getElementById('placesStrip').classList.add('visible');
+
+  // Plans
+  const tabBar = document.getElementById('tabBar');
+  const panels = document.getElementById('planPanels');
+  tabBar.innerHTML = '';
+  panels.innerHTML = '';
+
+  const personaClass = { "Budget Backpacker": "budget", "Comfort Traveller": "comfort", "Luxury Escape": "luxury" };
+
+  data.plans.forEach((plan, i) => {
+    const pClass = personaClass[plan.persona] || "comfort";
+
+    // Tab
+    const tab = document.createElement('button');
+    tab.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    tab.dataset.persona = plan.persona;
+    tab.textContent = plan.persona;
+    tab.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.plan-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + i).classList.add('active');
+    };
+    tabBar.appendChild(tab);
+
+    // Panel
+    const panel = document.createElement('div');
+    panel.className = 'plan-panel' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+
+    // Costs
+    const c = plan.costs || {};
+    const formatUSD = n => n ? `$${Number(n).toLocaleString()}` : '—';
+
+    // Itinerary days
+    const daysHTML = (plan.itinerary || []).map(day => {
+      const toursHTML = day.tours && day.tours.length
+        ? day.tours.map(t => `
+          <div class="tour-row">
+            <span class="tour-name">🎯 ${t.title}</span>
+            <span class="tour-meta">
+              <span>${t.duration}</span>
+              <span class="tour-price">${t.price === 0 ? 'Free' : '$' + t.price}</span>
+            </span>
+          </div>`).join('')
+        : '<div class="no-tours">No specific tours matched — explore independently.</div>';
+
+      return `
+        <div class="day-card">
+          <div class="day-header">
+            <div class="day-num">${day.day}</div>
+            <div class="day-info">
+              <div class="day-location">📍 ${day.location || '—'}</div>
+              <div class="day-activity">${day.activity || ''}</div>
+            </div>
+            <div class="day-accom">${day.accommodation || ''}</div>
+          </div>
+          <div class="tours-section">${toursHTML}</div>
+        </div>`;
+    }).join('');
+
+    const highlightsHTML = (plan.highlights || []).map(h =>
+      `<div class="highlight-chip">✦ ${h}</div>`).join('');
+
+    panel.innerHTML = `
+      <div class="plan-hero ${pClass}">
+        <div class="plan-persona-badge">${plan.persona}</div>
+        <div class="plan-title">${plan.title || 'Your Trip'}</div>
+        <div class="plan-summary">${plan.summary || ''}</div>
+        <div class="highlights-row">${highlightsHTML}</div>
+      </div>
+
+      <div class="cost-card">
+        <div class="cost-title">Estimated cost breakdown · per person</div>
+        <div class="cost-rows">
+          <div class="cost-row"><span class="label">✈️ Flights (indicative)</span><span class="amount">${formatUSD(c.flights)}</span></div>
+          <div class="cost-row"><span class="label">🏨 Accommodation / night</span><span class="amount">${formatUSD(c.accommodation_per_night)}</span></div>
+          <div class="cost-row"><span class="label">🍽️ Food / day</span><span class="amount">${formatUSD(c.food_per_day)}</span></div>
+          <div class="cost-row"><span class="label">🎟️ Activities (total)</span><span class="amount">${formatUSD(c.activities_total)}</span></div>
+          <div class="cost-row"><span class="label">🚌 Local transport</span><span class="amount">${formatUSD(c.transport)}</span></div>
+        </div>
+        <div class="cost-total">
+          <span class="label">Total per person</span>
+          <span class="amount">${formatUSD(c.total_per_person)}</span>
+        </div>
+      </div>
+
+      <div class="itinerary-label">Day-by-day itinerary</div>
+      ${daysHTML}
+    `;
+
+    panels.appendChild(panel);
+  });
+
+  document.getElementById('plansSection').classList.add('visible');
+  document.getElementById('plansSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.classList.add('visible');
+}
+
+function hideError() {
+  document.getElementById('errorMsg').classList.remove('visible');
+}
+</script>
+</body>
+</html>
