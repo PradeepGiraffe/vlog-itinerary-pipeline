@@ -1,6 +1,8 @@
 ```markdown
 # Reel-to-Itinerary Trip Planner ✈️
 
+**📹 [Watch the 8min Loom Walkthrough Here](https://www.loom.com/share/16a6e2aef47549b5848bced6206eb659)**
+
 An intelligence layer that bridges the gap between saving travel content and actually booking a trip. This application ingests a video URL or caption text, extracts the highlighted locations via Natural Language Processing (NLP), runs them through an API-based validation simulation, pairs them with a local tour catalog, and coordinates with a local Large Language Model (LLM) to generate personalized, cost-estimated itineraries tailored to different travel personas.
 
 This architecture is built strictly to demonstrate data extraction pipelines, persona inference logic, and modular software engineering patterns.
