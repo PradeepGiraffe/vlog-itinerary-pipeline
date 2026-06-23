@@ -1,8 +1,6 @@
 ```markdown
 # Reel-to-Itinerary Trip Planner ✈️
 
-**📹 [Watch the 8min Loom Walkthrough Here](https://www.loom.com/share/16a6e2aef47549b5848bced6206eb659)**
-
 An intelligence layer that bridges the gap between saving travel content and actually booking a trip. This application ingests a video URL or caption text, extracts the highlighted locations via Natural Language Processing (NLP), runs them through an API-based validation simulation, pairs them with a local tour catalog, and coordinates with a local Large Language Model (LLM) to generate personalized, cost-estimated itineraries tailored to different travel personas.
 
 This architecture is built strictly to demonstrate data extraction pipelines, persona inference logic, and modular software engineering patterns.
@@ -167,22 +165,3 @@ The mocked endpoints will be replaced with live production keys:
 * **GetYourGuide API:** To dynamically fetch real-time pricing and availability for tour recommendations.
 
 ---
-
-## 📊 Scaling to 100K MAU: Cost Structure Analysis
-
-Scaling this pipeline to 100,000 Monthly Active Users (MAU) requires shifting from local models to cloud infrastructure. Here is the back-of-the-envelope calculation:
-
-**Assumptions:**
-* 100,000 users requesting 1 trip generation per month.
-* An average transcript yields 3 extracted cities/activities.
-* We utilize an aggressive caching strategy (Redis). If a viral video is requested 10,000 times, the LLM/Places API only runs *once*. We assume a 30% cache hit rate for viral content.
-* Net unique API executions: **70,000/month**.
-
-**Estimated Infrastructure & API Costs (Monthly):**
-* **LLM Tokens (e.g., OpenAI GPT-4o-mini or Claude 3 Haiku):** ~2,000 input tokens + 1,000 output tokens per run. At ~$0.45 per 1M tokens, 70k runs = **~$95/month**.
-* **YouTube Data API v3:** Used only for metadata. Easily stays within the free daily quota of 10,000 units = **$0/month**.
-* **Google Places API:** Validating ~3 places per run (210,000 calls). Using the 'Find Place' SKU (~$17 per 1000 calls) = **~$3,570/month** (Note: A dedicated caching database for geocoded locations would drop this by 80%).
-* **Tours API (GetYourGuide / Viator):** These are typically free to query as they are affiliate revenue drivers. They *generate* money rather than cost money = **$0/month**.
-* **Cloud Hosting & Redis Cache:** AWS/GCP serverless compute (Cloud Run) + managed Redis instance = **~$150/month**.
-
-**Total Estimated Cloud Cost: ~$3,815 / month** (Highly optimized via caching and lightweight LLMs).
